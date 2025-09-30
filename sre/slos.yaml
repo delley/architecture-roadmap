@@ -1,0 +1,18 @@
+# SLOs por serviço — exemplo
+service: pedido
+slis:
+  - name: http_latency_p95
+    objective: 0.99
+    window: 30d
+    measure: prometheus
+    query: histogram_quantile(0.95, sum(rate(http_server_duration_seconds_bucket{service="pedido",route!~"/metrics|/health"}[5m])) by (le)) < 300ms
+  - name: error_rate
+    objective: 0.995
+    window: 30d
+    measure: prometheus
+    query: 1 - (sum(rate(http_requests_total{service="pedido",code=~"2.."}[5m])) / sum(rate(http_requests_total{service="pedido"}[5m])))
+  - name: event_consume_success
+    objective: 0.999
+    window: 30d
+    measure: prometheus
+    query: sum(rate(kafka_consumer_records_consumed_total{service="pedido"}[5m])) > 0
